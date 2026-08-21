@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SHAPE TRAINING CLUB KALKAN</title>
+<style>
+:root{--bg:#111216;--card:#1b1d22;--line:#383b43;--accent:#ffae00;--text:#fff;--muted:#aeb1ba}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#0c0d0f,#191b20);color:var(--text);font-family:Arial,sans-serif}.wrap{max-width:560px;margin:auto;padding:18px}.brand{text-align:center;padding:18px 0}.brand h1{margin:0;color:var(--accent);font-size:34px;letter-spacing:2px}.brand h2{margin:3px 0;font-size:17px;letter-spacing:3px}.brand b{color:var(--accent)}
+.grid{display:grid;gap:8px}.three{grid-template-columns:repeat(3,1fr)}.two{grid-template-columns:1fr 1fr}button{padding:12px 8px;border-radius:12px;border:1px solid var(--line);background:#22252b;color:#fff;font-weight:800}button.active{background:var(--accent);color:#111;border-color:var(--accent)}.title{font-size:12px;color:var(--muted);letter-spacing:1.5px;margin:18px 0 8px}.item{display:flex;justify-content:space-between;align-items:center;background:var(--card);border:1px solid var(--line);padding:15px;border-radius:15px;margin:8px 0}.name{font-weight:800}.sub{font-size:12px;color:var(--muted);margin-top:4px}.price{color:var(--accent);font-size:20px;font-weight:900}.note{text-align:center;color:var(--muted);font-size:12px;line-height:1.5;margin:18px}.hours{text-align:center;border-top:1px solid var(--line);padding-top:18px;margin-top:22px;line-height:1.6}.hours b{color:var(--accent)}#admin{display:none;margin-top:25px;padding-top:20px;border-top:1px solid var(--line)}#admin.show{display:block}input{width:100%;padding:11px;margin:5px 0 10px;border-radius:9px;border:1px solid var(--line);background:#0e0f12;color:white}.save{background:var(--accent);color:#111;border:0;width:100%}.small{font-size:11px;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="brand"><h1>SHAPE</h1><h2>TRAINING CLUB</h2><b>KALKAN</b></div>
+
+<div class="grid three">
+<button class="lang active" data-v="tr">🇹🇷 Türkçe</button><button class="lang" data-v="en">🇬🇧 English</button><button class="lang" data-v="de">🇩🇪 Deutsch</button>
+</div>
+
+<div class="title" id="currencyTitle">PARA BİRİMİ</div>
+<div class="grid three">
+<button class="cur active" data-v="TRY">₺ TRY</button><button class="cur" data-v="GBP">£ GBP</button><button class="cur" data-v="EUR">€ EUR</button>
+</div>
+
+<div class="title" id="paymentTitle">ÖDEME TÜRÜ</div>
+<div class="grid two">
+<button class="pay active" data-v="card">💳 <span id="card">KART</span></button><button class="pay" data-v="cash">💵 <span id="cash">NAKİT</span></button>
+</div>
+
+<div id="prices"></div>
+<div class="note" id="note">GBP ve EUR fiyatları seçilen kura göre otomatik hesaplanır.</div>
+
+<div class="hours"><b>7 DAYS OPEN / 7 GÜN AÇIĞIZ</b><br>
+Hafta içi / Weekdays: 07:30 / 22:00<br>
+Cumartesi / Saturday: 08:00 / 21:00<br>
+Pazar / Sunday: 08:00 / 17:00</div>
+
+<div style="text-align:center;margin-top:18px"><button onclick="showAdmin()">⚙️ Yönetici Paneli</button></div>
+
+<div id="admin">
+<h3>Yönetici Paneli</h3>
+<p class="small">Demo şifresi: <b>1234</b>. Bu prototipte veriler cihazda saklanır.</p>
+<input id="pw" type="password" placeholder="Şifre"><button onclick="login()">Giriş</button>
+<div id="panel" style="display:none">
+<div class="title">KURLAR — 1 birim = TL</div>
+<div class="grid two"><label>GBP<input id="gbp" type="number" step=".0001"></label><label>EUR<input id="eur" type="number" step=".0001"></label></div>
+<div class="title">TL FİYATLARI</div><div id="inputs"></div>
+<button class="save" onclick="save()">KAYDET</button>
+</div>
+</div>
+</div>
+
+<script>
+const base={gbp:61.5,eur:48,prices:[
+["1 Gün","1 Day","1 Tag",1000,900],["1 Hafta","1 Week","1 Woche",2950,2400],
+["10 Gün","10 Days","10 Tage",3250,2750],["2 Hafta","2 Weeks","2 Wochen",3700,3000],
+["1 Ay","1 Month","1 Monat",4900,4600],["3 Ay","3 Months","3 Monate",14400,13300],
+["6 Ay","6 Months","6 Monate",27000,25000],["12 Ay","12 Months","12 Monate",50000,45000]
+]};
+let d=JSON.parse(localStorage.getItem("shapeData")||"null")||base;
+let s={lang:"tr",cur:"TRY",pay:3};
+const text={tr:["PARA BİRİMİ","ÖDEME TÜRÜ","KART","NAKİT","GBP ve EUR fiyatları seçilen kura göre otomatik hesaplanır"],
+en:["CURRENCY","PAYMENT TYPE","CARD","CASH","GBP and EUR prices are automatically converted using the selected rate"],
+de:["WÄHRUNG","ZAHLUNGSART","KARTE","BAR","GBP und EUR werden automatisch anhand des gewählten Kurses umgerechnet"]};
+
+function render(){
+ let t=text[s.lang];currencyTitle.textContent=t[0];paymentTitle.textContent=t[1];card.textContent=t[2];cash.textContent=t[3];note.textContent=t[4];
+ document.querySelectorAll(".lang").forEach(x=>x.classList.toggle("active",x.dataset.v==s.lang));
+ document.querySelectorAll(".cur").forEach(x=>x.classList.toggle("active",x.dataset.v==s.cur));
+ document.querySelectorAll(".pay").forEach(x=>x.classList.toggle("active",x.dataset.v==s.pay));
+ prices.innerHTML="";
+ d.prices.forEach((p,i)=>{let v=p[s.pay],out=s.cur=="TRY"?"₺"+Math.round(v).toLocaleString("tr-TR"):s.cur=="GBP"?"£"+(v/d.gbp).toFixed(2):"€"+(v/d.eur).toFixed(2);let name=p[s.lang=="tr"?0:s.lang=="en"?1:2]+(i==7?(s.lang=="en"?" + 1 MONTH FREE":s.lang=="de"?" + 1 MONAT GRATIS":" + 1 AY HEDİYE"):"");prices.innerHTML+=`<div class="item"><div><div class="name">${name}</div><div class="sub">${s.pay==3?t[2]:t[3]}</div></div><div class="price">${out}</div></div>`});
+}
+document.querySelectorAll(".lang").forEach(x=>x.onclick=()=>{s.lang=x.dataset.v;render()});
+document.querySelectorAll(".cur").forEach(x=>x.onclick=()=>{s.cur=x.dataset.v;render()});
+document.querySelectorAll(".pay").forEach(x=>x.onclick=()=>{s.pay=x.dataset.v=="card"?3:4;render()});
+function showAdmin(){admin.classList.add("show");location.hash="admin"}
+function login(){if(pw.value!="1234")return alert("Şifre yanlış");panel.style.display="block";gbp.value=d.gbp;eur.value=d.eur;inputs.innerHTML=d.prices.map((p,i)=>`<div class="grid two"><label>${p[0]} Kart<input data-i="${i}" data-k="3" type="number" value="${p[3]}"></label><label>${p[0]} Nakit<input data-i="${i}" data-k="4" type="number" value="${p[4]}"></label></div>`).join("")}
+function save(){d.gbp=+gbp.value;d.eur=+eur.value;document.querySelectorAll("#inputs input").forEach(x=>d.prices[x.dataset.i][x.dataset.k]=+x.value);localStorage.setItem("shapeData",JSON.stringify(d));render();alert("Kaydedildi")}
+render();
+</script>
+</body></html>
